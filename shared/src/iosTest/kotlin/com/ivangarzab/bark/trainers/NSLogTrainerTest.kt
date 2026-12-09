@@ -121,6 +121,10 @@ class NSLogTrainerTest {
         assertDoesNotThrow("Should handle special characters") {
             trainer.handle(Level.INFO, "TestTag", "Message with émojis 🎉 and newlines\n", null)
         }
+
+        assertDoesNotThrow("Should handle format specifiers in messages") {
+            trainer.handle(Level.INFO, "TestTag", "100% done, url=https://x.io/a%20b %@ %d %s", null)
+        }
     }
 
     @Test

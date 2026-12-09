@@ -1,7 +1,6 @@
 package com.ivangarzab.bark.detectors
 
 import kotlin.test.*
-import platform.Foundation.NSThread
 
 /**
  * iOS unit tests for test detection functionality
@@ -65,59 +64,45 @@ class TestDetectionTest {
     }
 
     @Test
-    fun `verify test environment characteristics`() {
-        // Let's also verify some characteristics we expect in test environments
-        val callStackSymbols = NSThread.callStackSymbols
-
-        // Should find test-related strings in the stack
-        val hasTestSymbols = callStackSymbols.any { symbol ->
-            val symbolString = symbol.toString().lowercase()
-            symbolString.contains("xctest") ||
-                    symbolString.contains("test")
-        }
-
-        assertTrue(
-            hasTestSymbols, """
-            Expected to find test-related symbols in call stack during test execution.
-
-            Current call stack symbols (first 10):
-            ${callStackSymbols.take(10).joinToString("\n") { "  $it" }}
-
-            This helps verify that our test detection logic should work.
-        """.trimIndent()
+    fun `isTestEnvironment should return false for a regular app process`() {
+        // Regression: in 1.0.0, barK's own stack frames (isRunningTests, isXCTestPresent)
+        // made every debug-build app look like a test run, silencing NSLogTrainer.
+        val result = isTestEnvironment(
+            environmentKeys = setOf("HOME", "PATH", "SIMULATOR_DEVICE_NAME"),
+            executablePath = "/private/var/containers/Bundle/Application/ABC/MyApp.app/MyApp",
+            isXCTestLoaded = false
         )
+        assertFalse(result, "A regular app process should not be detected as a test run")
     }
 
     @Test
-    fun `isRunningTests should detect XCTest framework`() {
-        // Verify that we can detect the XCTest framework in the call stack
-        val result = isRunningTests()
-        assertTrue(result, "Should detect XCTest framework during test execution")
-    }
-
-    @Test
-    fun `call stack should contain XCTest-related symbols`() {
-        // Verify the call stack inspection approach
-        val callStackSymbols = NSThread.callStackSymbols
-
-        val hasXCTestSymbol = callStackSymbols.any { symbol ->
-            symbol.toString().lowercase().contains("xctest")
-        }
-
-        assertTrue(
-            hasXCTestSymbol,
-            "Call stack should contain XCTest-related symbols during test execution"
+    fun `isTestEnvironment should return true when XCTest is loaded`() {
+        val result = isTestEnvironment(
+            environmentKeys = emptySet(),
+            executablePath = "/path/to/MyApp.app/MyApp",
+            isXCTestLoaded = true
         )
+        assertTrue(result, "Loaded XCTestCase class should indicate a test run")
     }
 
     @Test
-    fun `isRunningTests should use lowercase comparison`() {
-        // Verify that the implementation properly handles case-insensitive checks
-        // This is important for reliable detection across different iOS versions
-        val result = isRunningTests()
+    fun `isTestEnvironment should return true when XCTest configuration is set`() {
+        val result = isTestEnvironment(
+            environmentKeys = setOf("HOME", "XCTestConfigurationFilePath"),
+            executablePath = "/path/to/MyApp.app/MyApp",
+            isXCTestLoaded = false
+        )
+        assertTrue(result, "XCTestConfigurationFilePath should indicate a test run")
+    }
 
-        // We're in a test, so this should be true
-        assertTrue(result, "Should use case-insensitive comparison for test detection")
+    @Test
+    fun `isTestEnvironment should return true for a Kotlin Native test binary`() {
+        val result = isTestEnvironment(
+            environmentKeys = emptySet(),
+            executablePath = "/path/to/build/bin/iosSimulatorArm64/debugTest/test.kexe",
+            isXCTestLoaded = false
+        )
+        assertTrue(result, "A .kexe test executable should indicate a test run")
     }
 
     @Test

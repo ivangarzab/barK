@@ -88,7 +88,7 @@ publishing {
         publications.withType<MavenPublication> {
             artifactId = artifactId.replace("shared", "bark")
             groupId = "com.ivangarzab.bark"
-            version = "1.0.0"
+            version = "1.0.1"
 
             pom {
                 name = "barK"

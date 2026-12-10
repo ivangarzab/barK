@@ -1,46 +1,50 @@
 package com.ivangarzab.bark.detectors
 
-import platform.Foundation.NSThread
+import platform.Foundation.NSClassFromString
+import platform.Foundation.NSProcessInfo
 
 /**
  * Detects if the code is currently running in a test environment on iOS.
  *
- * This implementation uses runtime detection by examining the call stack
- * for XCTest-related classes and frameworks. This approach is reliable across
- * different build configurations and doesn't require build-time setup.
+ * Detection relies on process-level signals rather than the call stack, because
+ * barK's own frames (e.g. `isRunningTests`) would otherwise match test-name patterns
+ * in any build that keeps its symbols. The result is computed once, since the test
+ * environment cannot change during the lifetime of a process.
  *
  * @return true if running tests, false otherwise
  */
-internal fun isRunningTests(): Boolean {
-    return isXCTestPresent()
-}
+internal fun isRunningTests(): Boolean = runningTests
 
-/**
- * Detects test environment by checking for XCTest framework in the call stack.
- *
- * This method examines the current thread's call stack symbols to identify
- * the XCTest framework and common iOS testing patterns.
- */
-private fun isXCTestPresent(): Boolean {
-    return try {
-        val callStackSymbols = NSThread.callStackSymbols
-
-        // Check each frame in the stack
-        callStackSymbols.any { symbol ->
-            val symbolString = symbol.toString().lowercase()
-
-            // Check for XCTest framework
-            symbolString.contains("xctest") ||
-
-                    // Check for test method patterns
-                    symbolString.contains("test") && (
-                    symbolString.contains("testcase") ||
-                            symbolString.contains("tests") ||
-                            symbolString.matches(Regex(".*\\btest[a-z]+\\b.*"))
-                    )
-        }
+private val runningTests: Boolean by lazy {
+    try {
+        val processInfo = NSProcessInfo.processInfo
+        isTestEnvironment(
+            environmentKeys = processInfo.environment.keys.map { it.toString() }.toSet(),
+            executablePath = processInfo.arguments.firstOrNull()?.toString().orEmpty(),
+            isXCTestLoaded = NSClassFromString("XCTestCase") != null
+        )
     } catch (e: Exception) {
-        // If stack inspection fails, assume not testing
+        // If process inspection fails, assume not testing
         false
     }
 }
+
+/**
+ * Decides whether the given process signals describe a test run.
+ *
+ * - XCTest (Xcode test runs) sets `XCTestConfigurationFilePath` and loads `XCTestCase`.
+ * - Kotlin/Native test binaries (e.g. Gradle's `iosSimulatorArm64Test`) run as a `.kexe`
+ *   executable, which an iOS app never is.
+ */
+internal fun isTestEnvironment(
+    environmentKeys: Set<String>,
+    executablePath: String,
+    isXCTestLoaded: Boolean
+): Boolean {
+    return isXCTestLoaded ||
+            XCTEST_CONFIGURATION_KEY in environmentKeys ||
+            executablePath.endsWith(KOTLIN_NATIVE_EXECUTABLE_SUFFIX)
+}
+
+private const val XCTEST_CONFIGURATION_KEY = "XCTestConfigurationFilePath"
+private const val KOTLIN_NATIVE_EXECUTABLE_SUFFIX = ".kexe"

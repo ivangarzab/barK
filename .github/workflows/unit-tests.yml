@@ -117,12 +117,14 @@ jobs:
       - name: Run iOS Sample App Tests
         run: |
           cd sample-ios/barK-sample
+          # Use the first available iPhone simulator rather than a hardcoded model
+          UDID=$(xcrun simctl list devices available | grep -m1 -E '^\s+iPhone' | grep -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')
           xcodebuild test \
             -project barK-sample.xcodeproj \
             -scheme barK-sample \
-            -destination 'platform=iOS Simulator,name=iPhone 15,OS=latest' \
+            -destination "id=$UDID" \
             -resultBundlePath TestResults \
-            | xcpretty || true
+            -quiet
 
       - name: Upload iOS Test Results
         uses: actions/upload-artifact@v4

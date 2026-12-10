@@ -12,7 +12,6 @@ import shared
  *
  * This test showcases:
  * - Different notification types and their logging
- * - Switching between plain and colored trainers
  * - Testing logging behavior patterns
  */
 final class NotificationServiceTests: XCTestCase {
@@ -44,26 +43,9 @@ final class NotificationServiceTests: XCTestCase {
         Bark.i("✅ All notification types tested with plain trainer")
     }
 
-    func testAllNotificationTypesWithColoredTrainer() {
-        Bark.i("Switching to ColoredUnitTestTrainer for comparison")
-
-        // Switch to colored trainer
-        Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.verbose, showTimestamp: false))
-
-        Bark.i("Testing all notification types (Colored Output)")
-
-        notificationService.showSuccess("User successfully created!")
-        notificationService.showInfo("Data has been refreshed")
-        notificationService.showWarning("Network connection is slow")
-        notificationService.showError("Failed to save user preferences")
-
-        Bark.i("✅ All notification types tested with colored trainer")
-    }
-
     func testNotificationServiceInRealisticScenarios() {
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.debug, showTimestamp: true))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.debug, showTimestamp: true))
 
         Bark.i("=== Realistic Notification Scenarios ===")
 
@@ -91,7 +73,7 @@ final class NotificationServiceTests: XCTestCase {
 
         // Test with high minLevel (only errors)
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.error, showTimestamp: true))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.error, showTimestamp: true))
 
         Bark.d("This debug message should NOT appear (minLevel = ERROR)")
         notificationService.showInfo("This info should NOT appear")
@@ -102,7 +84,7 @@ final class NotificationServiceTests: XCTestCase {
 
         // Test with medium minLevel (INFO and above)
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.info, showTimestamp: true))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.info, showTimestamp: true))
 
         Bark.d("This debug message should NOT appear (minLevel = INFO)")
         notificationService.showInfo("This info SHOULD appear")
@@ -112,41 +94,9 @@ final class NotificationServiceTests: XCTestCase {
         Bark.i("✅ MinLevel control demonstration completed")
     }
 
-    func testCompareTrainersSideBySide() {
-        Bark.i("=== Side-by-Side Trainer Comparison ===")
-
-        let messages = [
-            "Application started successfully",
-            "Loading user preferences",
-            "Cache miss - fetching from network",
-            "API response received",
-            "Data parsing completed"
-        ]
-
-        // Plain trainer first
-        Bark.releaseAllTrainers()
-        Bark.train(trainer: UnitTestTrainer(minLevel: Level.verbose, showTimestamp: true))
-
-        Bark.i("--- Plain UnitTestTrainer Output ---")
-        messages.forEach { message in
-            notificationService.showInfo(message)
-        }
-
-        // Colored trainer second
-        Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.verbose, showTimestamp: true))
-
-        Bark.i("--- ColoredUnitTestTrainer Output ---")
-        messages.forEach { message in
-            notificationService.showInfo(message)
-        }
-
-        Bark.i("✅ Trainer comparison completed")
-    }
-
     func testNotificationPatternsAndFrequency() {
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.verbose, showTimestamp: false))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.verbose, showTimestamp: false))
 
         Bark.i("=== Testing Notification Patterns ===")
 

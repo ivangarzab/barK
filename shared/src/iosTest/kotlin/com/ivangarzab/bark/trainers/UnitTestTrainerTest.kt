@@ -60,6 +60,13 @@ class UnitTestTrainerTest {
     }
 
     @Test
+    fun `handle should not crash on format specifiers in the message`() {
+        // UnitTestTrainer reaches NSLog during tests, so this exercises the real call
+        trainer.handle(Level.INFO, "TestTag", "100% done, url=https://x.io/a%20b %@ %d %s", null)
+        trainer.handle(Level.ERROR, "TestTag", "failed", RuntimeException("50% of %@ lost"))
+    }
+
+    @Test
     fun `handle should include timestamp when enabled`() {
         val trainerWithTimestamp = UnitTestTrainer(showTimestamp = true)
 

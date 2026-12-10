@@ -48,6 +48,6 @@ class NSLogTrainer(
             }
         }
 
-        NSLog(formattedMessage)
+        NSLog(formattedMessage.escapeFormatSpecifiers())
     }
 }

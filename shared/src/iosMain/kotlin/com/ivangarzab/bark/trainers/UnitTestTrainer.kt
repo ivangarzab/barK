@@ -56,10 +56,10 @@ open class UnitTestTrainer(
         }
 
         // Log the main message via NSLog
-        NSLog("%@", formattedMessage)
+        NSLog(formattedMessage.escapeFormatSpecifiers())
         // Log exception if present
         throwable?.let {
-            NSLog("%@", formatException(it))
+            NSLog(formatException(it).escapeFormatSpecifiers())
             // Print stack trace for errors/critical
             if (level.ordinal >= Level.ERROR.ordinal) {
                 it.printStackTrace()

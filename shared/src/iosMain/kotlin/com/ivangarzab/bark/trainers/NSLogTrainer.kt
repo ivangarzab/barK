@@ -48,7 +48,6 @@ class NSLogTrainer(
             }
         }
 
-        // Pass the message as an argument so '%' in it isn't parsed as a format specifier
-        NSLog("%@", formattedMessage)
+        NSLog(formattedMessage.escapeFormatSpecifiers())
     }
 }

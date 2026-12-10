@@ -13,7 +13,6 @@ import shared
  * This test showcases:
  * - Automatic test detection
  * - Clean console output during tests
- * - Colored vs plain test output
  * - Different log levels in test context
  */
 final class UserServiceTests: XCTestCase {
@@ -27,7 +26,7 @@ final class UserServiceTests: XCTestCase {
         Bark.releaseAllTrainers()
 
         // Configure barK for testing - this will show in console output!
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.debug, showTimestamp: false))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.debug, showTimestamp: false))
 
         Bark.i("=== Setting up UserServiceTests ===")
 
@@ -70,43 +69,11 @@ final class UserServiceTests: XCTestCase {
             userService.performAction()
             Bark.i("Action completed successfully in test")
         } catch { 
-           Bark.e(message: "Unexpected error in test", throwable: error)
+           Bark.e("Unexpected error in test", throwable: error)
             XCTFail("UserService should not throw exceptions")
         }
 
         Bark.i("✅ Log level demonstration completed")
-    }
-
-    func testShowPlainVsColoredOutputComparison() {
-        Bark.i("====== Testing with ColoredUnitTestTrainer ======")
-
-        // Use colored trainer
-        Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.verbose, showTimestamp: false))
-
-        Bark.v("Verbose message (should be gray)")
-        Bark.d("Debug message (should be blue)")
-        Bark.i("Info message (should be green)")
-        Bark.w("Warning message (should be yellow)")
-        Bark.e("Error message (should be red)")
-
-        userService.performAction()
-
-        Bark.i("====== Switching to plain UnitTestTrainer ======")
-
-        // Switch to plain trainer
-        Bark.releaseAllTrainers()
-        Bark.train(trainer: UnitTestTrainer(minLevel: Level.verbose, showTimestamp: false))
-
-        Bark.v("Verbose message (plain text)")
-        Bark.d("Debug message (plain text)")
-        Bark.i("Info message (plain text)")
-        Bark.w("Warning message (plain text)")
-        Bark.e("Error message (plain text)")
-
-        userService.performAction()
-
-        Bark.i("✅ Trainer comparison completed")
     }
 
     func testDemonstrateTimestampOptions() {
@@ -114,7 +81,7 @@ final class UserServiceTests: XCTestCase {
 
         // Test with timestamps enabled
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.verbose, showTimestamp: true))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.verbose, showTimestamp: true))
 
         Bark.i("--- With Timestamps ---")
         userService.performAction()
@@ -122,7 +89,7 @@ final class UserServiceTests: XCTestCase {
 
         // Test with timestamps disabled
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.verbose, showTimestamp: false))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.verbose, showTimestamp: false))
 
         Bark.i("--- Without Timestamps ---")
         userService.performAction()
@@ -136,7 +103,7 @@ final class UserServiceTests: XCTestCase {
 
         // Test VERBOSE level (shows everything)
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.verbose, showTimestamp: false))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.verbose, showTimestamp: false))
 
         Bark.i("--- MinLevel: VERBOSE (shows all) ---")
         Bark.v("Verbose message")
@@ -146,7 +113,7 @@ final class UserServiceTests: XCTestCase {
 
         // Test WARNING level (shows warnings and above)
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.warning, showTimestamp: false))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.warning, showTimestamp: false))
 
         Bark.i("--- MinLevel: WARNING (filters verbose, debug, info) ---")
         Bark.v("Verbose message (filtered)")

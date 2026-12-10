@@ -235,14 +235,13 @@ CI/CD: `.github/workflows/prep-release.yml` publishes to Maven Central
 - **Auto-switching:** Test trainers activate automatically in test environments
 
 ### iOS
-- **Trainers:** NSLog (NSLogTrainer), console (UnitTestTrainer), colored (ColoredUnitTestTrainer)
+- **Trainers:** NSLog (NSLogTrainer), console (UnitTestTrainer)
 - **Tag Detection:** Swift symbol demangling via `backtrace()`, disabled by default (performance)
-- **Test Detection:** XCTest framework inspection
-- **Color Support:** Auto-detected via `isatty()` and `TERM`, works in Terminal/CI, not Xcode console
+- **Test Detection:** process signals (XCTestCase loaded, `XCTestConfigurationFilePath` set, or a `.kexe` Kotlin/Native test binary). Never scan the call stack: barK's own frames match test-name patterns.
 - **Swift API:** BarkExtensions.swift in `/ios` directory (user-copied, not published)
 - **Config:** `BarkConfig.autoTagDisabled = false` to enable auto-tag detection
 - **Framework:** Static framework only
-- **CI Testing:** iPhone 15 simulator via Xcode
+- **CI Testing:** first available iPhone simulator via Xcode (shared `barK-sample` scheme)
 
 **Key Differences:**
 - iOS uses `NSDateFormatter` vs Android's `SimpleDateFormat`
@@ -282,7 +281,7 @@ CI/CD: `.github/workflows/prep-release.yml` publishes to Maven Central
 **Workflow:** `.github/workflows/unit-tests.yml`
 - Parallel jobs: kotlin-tests (Ubuntu) + ios-tests (macOS)
 - Kotlin: All Gradle tests + Kover coverage
-- iOS: Kotlin tests + Xcode tests (iPhone 15 simulator)
+- iOS: Kotlin tests + Xcode sample-app tests (first available iPhone simulator)
 - Unified test summary comments on PRs
 - Artifacts retained 30 days
 

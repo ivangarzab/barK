@@ -32,7 +32,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '25'
+          java-version: '17'
 
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v2 #TODO: Beware of version bump; it breaks the workflow
@@ -103,7 +103,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '25'
+          java-version: '17'
 
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v2 #TODO: Beware of version bump; it breaks the workflow

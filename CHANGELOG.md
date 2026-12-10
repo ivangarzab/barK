@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.1] - 2026-12-10
+
+### Fixed
+- Stop NSLogTrainer from dropping logs in debug builds (#36)
 ## [1.0.0] - 2026-04-06
 
 ### Added
@@ -153,6 +157,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Fix the :shared module's build.gradle.kts so that it publishes ALL artifacts correctly for KMP
 ## [0.0.1] - 2025-08-13
+[1.0.1]: https://github.com/ivangarzab/barK/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/ivangarzab/barK/compare/0.2.3...1.0.0
 [0.2.3]: https://github.com/ivangarzab/barK/compare/0.2.2...0.2.3
 [0.2.2]: https://github.com/ivangarzab/barK/compare/0.2.1...0.2.2

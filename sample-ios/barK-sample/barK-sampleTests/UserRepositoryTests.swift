@@ -23,7 +23,7 @@ final class UserRepositoryTests: XCTestCase {
         super.setUp()
 
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.verbose, showTimestamp: true))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.verbose, showTimestamp: true))
 
         Bark.i("=== Setting up UserRepositoryTests ===")
 
@@ -158,7 +158,7 @@ final class UserRepositoryTests: XCTestCase {
             _ = try await userRepository.toggleUserActive(userId: "nonexistent-id")
             XCTFail("Should have thrown exception for non-existent user")
         } catch {
-           Bark.e(message: "Expected error when toggling non-existent user", throwable: error)
+           Bark.e("Expected error when toggling non-existent user", throwable: error)
             Bark.i("✅ Correctly handled non-existent user toggle")
         }
 
@@ -166,15 +166,15 @@ final class UserRepositoryTests: XCTestCase {
             try await userRepository.deleteUser(userId: "another-fake-id")
             XCTFail("Should have thrown exception for non-existent user")
         } catch {
-           Bark.e(message: "Expected error when deleting non-existent user", throwable: error)
+           Bark.e("Expected error when deleting non-existent user", throwable: error)
             Bark.i("✅ Correctly handled non-existent user deletion")
         }
 
         Bark.i("✅ Error scenario testing completed")
     }
 
-    func testAsyncOperationsWithColoredOutput() async throws {
-        Bark.i("=== Testing Async Operations with Colored Logging ===")
+    func testAsyncOperationsWithLogging() async throws {
+        Bark.i("=== Testing Async Operations with Logging ===")
 
         // Reload repository
         _ = await userRepository.loadUsers()
@@ -230,7 +230,7 @@ final class UserRepositoryTests: XCTestCase {
 
         // Test with VERBOSE (show everything)
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.verbose, showTimestamp: false))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.verbose, showTimestamp: false))
 
         Bark.i("--- MinLevel: VERBOSE ---")
         await userRepository.clearUsers()
@@ -238,14 +238,14 @@ final class UserRepositoryTests: XCTestCase {
 
         // Test with INFO (hide debug/verbose)
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.info, showTimestamp: false))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.info, showTimestamp: false))
 
         Bark.i("--- MinLevel: INFO (debug/verbose filtered) ---")
         _ = try await userRepository.createUser(name: "Info Test")
 
         // Test with WARNING (only warnings and errors)
         Bark.releaseAllTrainers()
-        Bark.train(trainer: ColoredUnitTestTrainer(minLevel: Level.warning, showTimestamp: false))
+        Bark.train(trainer: UnitTestTrainer(minLevel: Level.warning, showTimestamp: false))
 
         Bark.i("--- MinLevel: WARNING (only warnings/errors shown) ---")
         await userRepository.clearUsers()

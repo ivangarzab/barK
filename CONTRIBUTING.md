@@ -10,6 +10,7 @@ Thank you for your interest in contributing to barK! We welcome contributions fr
 - [Coding Guidelines](#coding-guidelines)
 - [Testing](#testing)
 - [Submitting Changes](#submitting-changes)
+- [Toolchain & Version Policy](#toolchain--version-policy)
 - [Release Process](#release-process)
 - [Getting Help](#getting-help)
 
@@ -231,6 +232,20 @@ Brief description of changes
 - Address feedback promptly and professionally
 - Tests must pass before merging
 - Maintain backward compatibility unless discussed
+
+## 🧰 Toolchain & Version Policy
+
+barK is a library, so the versions it is built with split into two groups with different rules.
+
+**Build tooling (Gradle, AGP, JDK): keep as current as possible.**
+These only affect how barK is built, never the apps that depend on it, so upgrading them costs consumers nothing. Staying current keeps the project building on the latest JDK.
+
+**Kotlin: stay conservative.**
+The Kotlin version barK is compiled with sets the floor for its consumers:
+- **Android/JVM:** `apiVersion` and `languageVersion` are pinned in `shared/build.gradle.kts`, so apps on older Kotlin can still consume barK. Keep them as low as the Kotlin compiler allows.
+- **iOS (Kotlin/Native):** compatibility is stricter. A consuming project generally needs the same or a newer Kotlin than the one barK was built with, regardless of the pinned language version.
+
+So bump Kotlin only when a toolchain upgrade requires it, and not past the oldest Kotlin used by barK's main consumers. When upgrading the build tooling, pick the newest Gradle and AGP that still support the current Kotlin version. A Kotlin bump raises the minimum for consumers: call it out in the CHANGELOG and README.
 
 ## 🚀 Release Process
 

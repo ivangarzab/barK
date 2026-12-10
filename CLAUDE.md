@@ -201,8 +201,10 @@ CI/CD: `.github/workflows/prep-release.yml` publishes to Maven Central
 ## Technical Details
 
 ### Build System
-- Gradle 8.10.1 with Kotlin DSL
-- Kotlin 2.1.21 (backward compatible to 1.9+)
+- Gradle 9.5.1 with Kotlin DSL, AGP 8.13.2, JDK 25 (CI)
+- Kotlin 2.1.21 (Android API/language level pinned to 1.9)
+- Toolchain is capped by Kotlin 2.1.21: AGP 9 needs Kotlin 2.2.10+, and AGP 8.x fails on Gradle 9.6+
+- Version policy (tooling current, Kotlin conservative): see CONTRIBUTING.md "Toolchain & Version Policy"
 - Android: compileSdk 35, minSdk 24, Java 11
 - iOS: iosX64, iosArm64, iosSimulatorArm64
 
